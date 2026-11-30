@@ -23,7 +23,7 @@
 :local lanList "LAN"
 
 # IPs que nunca se marcan ni bloquean (equipo de gestion, VPS de monitorizacion...)
-:local trusted4 {"192.168.78.140"}
+:local trusted4 [:toarray ""]
 :local trusted6 [:toarray ""]
 
 # --- Modulos ---
@@ -50,7 +50,7 @@
 :local disableCloud false
 # restrictServices=true limita /ip service a mgmtNets (riesgo de lockout si gestionas por VPN)
 :local restrictServices false
-:local mgmtNets "192.168.78.0/24"
+:local mgmtNets "192.168.0.0/16"
 
 # --- Deteccion de escaneos ---
 # Timeouts segun fiabilidad de la senal (flags TCP se pueden falsificar -> corto)
@@ -204,7 +204,7 @@
   }
   :local ra [:pick [/ip firewall raw find where comment="FSR: anchor raw"] 0]
 
-  /ip firewall raw add chain=prerouting action=accept src-address-list=fsr_trusted comment="FSR: trusted bypass" place-before=$ra
+  /ip firewall raw add chain=prerouting action=accept src-address-list=fsr_trusted in-interface-list=$lanList comment="FSR: trusted bypass" place-before=$ra
   /ip firewall raw add chain=prerouting action=accept in-interface-list=$wanList protocol=udp src-port=67 dst-port=68 comment="FSR: accept DHCP del ISP (puede venir de IP privada)" place-before=$ra
   /ip firewall raw add chain=prerouting action=drop in-interface-list=$wanList src-address-list=fsr_scanners comment="FSR: drop scanners" place-before=$ra
   :if ($modBogons) do={
@@ -369,7 +369,7 @@
   :if ($hProxy) do={ :do { /ip proxy set enabled=no } on-error={ :put "FSR: aviso proxy" } }
   :if ($hSocks) do={ :do { /ip socks set enabled=no } on-error={ :put "FSR: aviso socks" } }
   :if ($hUpnp) do={ :do { /ip upnp set enabled=no } on-error={ :put "FSR: aviso upnp" } }
-  :if ($hSsh) do={ :do { /ip ssh set strong-crypto=yes } on-error={ :put "FSR: aviso ssh strong-crypto" } }
+  :if ($hSsh) do={ :do { /ip ssh set strong-crypto=yes host-key-type=ed25519 } on-error={ :put "FSR: aviso ssh strong-crypto" } }
   :if ($hRomon) do={ :do { /tool romon set enabled=no } on-error={ :put "FSR: aviso romon" } }
   :if ($hServices) do={
     :foreach s in={"telnet";"ftp";"www";"api"} do={
