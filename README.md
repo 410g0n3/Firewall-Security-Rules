@@ -29,7 +29,7 @@ WAN ─► RAW prerouting ──► conntrack ──► FILTER input ──► d
 
 ## Instalación
 
-1. Edita el bloque `CONFIGURACION` al principio de `fsr.rsc` (mínimo: `trusted4` y `mgmtNets` ).
+1. Edita el bloque `CONFIGURACION` al principio de `fsr.rsc` (mínimo: `trusted4` -línea 26- y `mgmtNets` -línea 53- ).
    Con `interactive true` (por defecto), el script pregunta en pantalla `s/n` cada módulo y cada ajuste de hardening
    (IP Cloud incluido). Si pulsas Enter o pasan 120 s sin respuesta, se aplica el valor del bloque de configuración.
    Al final pide confirmación y, si respondes `n`, sale sin tocar nada. Para un despliegue desatendido, pon `interactive false`.
